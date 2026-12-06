@@ -1,0 +1,1067 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Momentum — Study Companion</title>
+    <meta
+      name="description"
+      content="Momentum — a study companion with clock, timers, countdowns, chapter tracking, music and themes."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --primary: #2f6f4e;
+        --primary-foreground: #ffffff;
+        --background: #f6f8f5;
+        --foreground: #16211b;
+        --card: #ffffff;
+        --muted: #eef2ee;
+        --muted-foreground: #5c6b62;
+        --border: #dde5de;
+        --destructive: #b3261e;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--background);
+        color: var(--foreground);
+        font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .font-serif { font-family: "Fraunces", Georgia, serif; }
+      .app-shell { min-height: 100vh; display: flex; flex-direction: column; }
+      .app-header {
+        border-bottom: 1px solid var(--border);
+        background: linear-gradient(90deg, rgba(47,111,78,0.16), rgba(47,111,78,0.04), transparent);
+      }
+      .app-header-inner {
+        max-width: 72rem; margin: 0 auto; padding: 1.5rem 1rem;
+        display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; justify-content: space-between;
+      }
+      .brand { display: flex; align-items: center; gap: 0.75rem; }
+      .brand h1 { margin: 0; font-size: 1.75rem; line-height: 1.15; }
+      .brand p { margin: 0.15rem 0 0; font-size: 0.875rem; color: var(--muted-foreground); }
+      .quote-chip {
+        display: inline-flex; align-items: center; gap: 0.5rem; max-width: 24rem;
+        padding: 0.4rem 0.85rem; border-radius: 999px;
+        border: 1px solid rgba(47,111,78,0.25); background: rgba(47,111,78,0.1);
+        color: var(--primary); font-size: 0.8rem; font-style: italic;
+      }
+      .app-main { flex: 1; max-width: 72rem; width: 100%; margin: 0 auto; padding: 1.75rem 1rem 3rem; }
+      .app-footer { border-top: 1px solid var(--border); padding: 1.25rem 1rem; font-size: 0.75rem; color: var(--muted-foreground); }
+      .app-footer-inner { max-width: 72rem; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+      .tabbar { display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0.25rem; border-radius: 0.85rem; background: var(--muted); margin-bottom: 1.5rem; }
+      .tabbar button {
+        flex: 1 1 6rem; display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        padding: 0.55rem 0.75rem; border: 0; border-radius: 0.6rem; background: transparent;
+        color: var(--muted-foreground); font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer;
+        transition: background 0.15s ease, color 0.15s ease;
+      }
+      .tabbar button:hover { background: rgba(0,0,0,0.04); color: var(--foreground); }
+      .tabbar button[aria-selected="true"] { background: var(--card); color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+      .card { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; box-shadow: 0 1px 2px rgba(0,0,0,0.04); }
+      .card-header { padding: 1.1rem 1.25rem 0.5rem; }
+      .card-title { margin: 0; font-size: 1.05rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+      .card-content { padding: 0.75rem 1.25rem 1.25rem; }
+      .grid-2 { display: grid; gap: 1.25rem; }
+      @media (min-width: 1024px) {
+        .grid-2 { grid-template-columns: 1fr 1fr; }
+        .grid-2 > .span-2 { grid-column: span 2; }
+      }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem;
+        padding: 0.55rem 1rem; border-radius: 0.65rem; border: 1px solid transparent;
+        font: inherit; font-size: 0.875rem; font-weight: 500; cursor: pointer;
+        transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+      }
+      .btn-primary { background: var(--primary); color: var(--primary-foreground); }
+      .btn-primary:hover { filter: brightness(1.08); }
+      .btn-outline { background: transparent; border-color: var(--border); color: var(--foreground); }
+      .btn-outline:hover { background: var(--muted); }
+      .btn-ghost { background: transparent; color: var(--muted-foreground); }
+      .btn-ghost:hover { background: var(--muted); color: var(--foreground); }
+      .input {
+        width: 100%; padding: 0.55rem 0.75rem; border-radius: 0.65rem; border: 1px solid var(--border);
+        background: var(--card); color: var(--foreground); font: inherit; font-size: 0.875rem;
+      }
+      .input:focus { outline: 2px solid rgba(47,111,78,0.35); outline-offset: 1px; }
+      .label { display: block; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted-foreground); margin-bottom: 0.35rem; }
+      .muted { color: var(--muted-foreground); font-size: 0.8rem; }
+      .badge { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.6rem; border-radius: 999px; background: rgba(47,111,78,0.14); color: var(--primary); font-size: 0.72rem; font-weight: 600; }
+      .stat-value { font-size: 2.25rem; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+      .stack { display: flex; flex-direction: column; gap: 0.75rem; }
+      .row { display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap; }
+      .progress { height: 0.5rem; border-radius: 999px; background: var(--muted); overflow: hidden; }
+      .progress > span { display: block; height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.3s ease; }
+      .empty { padding: 1.5rem; text-align: center; border: 1px dashed var(--border); border-radius: 0.85rem; color: var(--muted-foreground); font-size: 0.85rem; }
+      .theme-swatch { width: 2rem; height: 2rem; border-radius: 0.6rem; border: 1px solid var(--border); }
+      .logo-tile {
+        display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+        padding: 0.9rem 0.5rem; border-radius: 0.85rem; border: 1px solid var(--border);
+        background: var(--card); cursor: pointer; font: inherit; color: inherit;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .logo-tile:hover { border-color: rgba(47,111,78,0.45); background: var(--muted); }
+      .logo-tile[data-active="true"] { border-color: var(--primary); background: rgba(47,111,78,0.1); }
+      .logo-tile span.name { font-size: 0.72rem; font-weight: 500; }
+      .logo-box { display: inline-flex; align-items: center; justify-content: center; border-radius: 0.75rem; background: var(--primary); color: var(--primary-foreground); box-shadow: 0 1px 2px rgba(0,0,0,0.12); }
+      .logo-box.sm { width: 1.75rem; height: 1.75rem; }
+      .logo-box.lg { width: 2.75rem; height: 2.75rem; }
+      .logo-box svg { width: 60%; height: 60%; }
+      .logo-grid { display: grid; gap: 0.75rem; grid-template-columns: repeat(2, minmax(0,1fr)); }
+      @media (min-width: 640px) { .logo-grid { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+      .theme-grid { display: grid; gap: 0.75rem; grid-template-columns: 1fr; }
+      @media (min-width: 640px) { .theme-grid { grid-template-columns: repeat(2, minmax(0,1fr)); } }
+      @media (min-width: 1024px) { .theme-grid { grid-template-columns: repeat(3, minmax(0,1fr)); } }
+      .theme-tile {
+        display: flex; align-items: center; justify-content: space-between; gap: 0.75rem;
+        padding: 0.75rem 1rem; border-radius: 0.85rem; border: 1px solid var(--border);
+        background: var(--card); cursor: pointer; font: inherit; color: inherit; text-align: left;
+        transition: border-color 0.15s ease, background 0.15s ease;
+      }
+      .theme-tile:hover { border-color: rgba(47,111,78,0.45); background: var(--muted); }
+      .theme-tile[data-active="true"] { border-color: var(--primary); background: rgba(47,111,78,0.1); }
+      .auth-wrap {
+        min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 2.5rem 1rem;
+        background: linear-gradient(135deg, rgba(47,111,78,0.16), var(--background) 55%, rgba(47,111,78,0.06));
+      }
+      .auth-card { width: 100%; max-width: 26rem; }
+      .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 0.25rem; padding: 0.25rem; border-radius: 0.85rem; background: var(--muted); }
+      .seg button { padding: 0.5rem; border: 0; border-radius: 0.6rem; background: transparent; color: var(--muted-foreground); font: inherit; font-size: 0.85rem; font-weight: 500; cursor: pointer; }
+      .seg button[aria-pressed="true"] { background: var(--card); color: var(--primary); box-shadow: 0 1px 2px rgba(0,0,0,0.08); }
+      .error { padding: 0.5rem 0.75rem; border-radius: 0.65rem; border: 1px solid rgba(179,38,30,0.3); background: rgba(179,38,30,0.1); color: var(--destructive); font-size: 0.85rem; }
+      .account-bar { border-bottom: 1px solid var(--border); background: var(--muted); }
+      .account-bar-inner { max-width: 72rem; margin: 0 auto; padding: 0.5rem 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; font-size: 0.75rem; color: var(--muted-foreground); }
+      .hidden { display: none !important; }
+      .chapter-box { background: var(--muted); border: 1px solid var(--border); border-radius: 0.85rem; padding: 0.9rem 1rem; }
+      .tracker-row { border: 1px solid var(--border); border-radius: 0.7rem; padding: 0.6rem 0.75rem; background: var(--card); }
+      .stamp { font-size: 0.72rem; color: var(--muted-foreground); }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script>
+      const $ = (sel, root = document) => root.querySelector(sel);
+      const el = (tag, props = {}, children = []) => {
+        const node = document.createElement(tag);
+        Object.entries(props).forEach(([k, v]) => {
+          if (k === "class") node.className = v;
+          else if (k === "html") node.innerHTML = v;
+          else if (k.startsWith("on") && typeof v === "function") node.addEventListener(k.slice(2).toLowerCase(), v);
+          else if (v !== null && v !== undefined) node.setAttribute(k, v);
+        });
+        (Array.isArray(children) ? children : [children]).forEach((c) => {
+          if (c === null || c === undefined) return;
+          node.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+        });
+        return node;
+      };
+      const store = {
+        get(key, fallback) {
+          try { const raw = localStorage.getItem(key); return raw === null ? fallback : JSON.parse(raw); }
+          catch { return fallback; }
+        },
+        set(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch {} },
+      };
+      const pad = (n) => String(n).padStart(2, "0");
+
+      /* ---------- themes ---------- */
+      const THEMES = [
+        { id: "forest", label: "Forest", swatch: "#2f6f4e", primary: "#2f6f4e", bg: "#f6f8f5", fg: "#16211b", card: "#ffffff", muted: "#eef2ee", mutedFg: "#5c6b62", border: "#dde5de" },
+        { id: "sunset", label: "Sunset", swatch: "#c2571f", primary: "#c2571f", bg: "#fdf6f1", fg: "#2b1a12", card: "#ffffff", muted: "#f7ece3", mutedFg: "#7a5a48", border: "#eeddd1" },
+        { id: "beach", label: "Beach Cat", swatch: "#1f7a8c", primary: "#1f7a8c", bg: "#f2f9fb", fg: "#0f2b33", card: "#ffffff", muted: "#e3f1f5", mutedFg: "#4d7079", border: "#d3e6ec" },
+        { id: "indigo", label: "Indigo", swatch: "#3b3fa0", primary: "#3b3fa0", bg: "#f5f6fc", fg: "#191a33", card: "#ffffff", muted: "#e9eaf7", mutedFg: "#5a5c85", border: "#dcdff2" },
+        { id: "rose", label: "Rose", swatch: "#a83257", primary: "#a83257", bg: "#fdf4f7", fg: "#2c1220", card: "#ffffff", muted: "#f8e7ee", mutedFg: "#7c4a60", border: "#f0d5e0" },
+        { id: "amber", label: "Amber", swatch: "#a06a10", primary: "#a06a10", bg: "#fdf8ef", fg: "#2a1f0c", card: "#ffffff", muted: "#f7eeda", mutedFg: "#7a6438", border: "#efe0c4" },
+      ];
+
+      function applyTheme(themeId, mode) {
+        const t = THEMES.find((x) => x.id === themeId) || THEMES[0];
+        const dark = mode === "dark";
+        const root = document.documentElement.style;
+        root.setProperty("--primary", t.primary);
+        root.setProperty("--primary-foreground", "#ffffff");
+        root.setProperty("--background", dark ? "#111512" : t.bg);
+        root.setProperty("--foreground", dark ? "#eef2ee" : t.fg);
+        root.setProperty("--card", dark ? "#1a201c" : t.card);
+        root.setProperty("--muted", dark ? "#232a25" : t.muted);
+        root.setProperty("--muted-foreground", dark ? "#9fb0a5" : t.mutedFg);
+        root.setProperty("--border", dark ? "#2f3a33" : t.border);
+        root.setProperty("--destructive", "#b3261e");
+      }
+
+      /* ---------- quotes ---------- */
+      const QUOTES = [
+        "Small steps every day build unstoppable momentum.",
+        "Discipline is choosing what you want most over what you want now.",
+        "You do not have to be great to start, but you must start to be great.",
+        "Focus is the art of knowing what to ignore.",
+        "The expert in anything was once a beginner.",
+        "Progress, not perfection.",
+        "Your future is created by what you do today.",
+        "Study while others sleep; achieve while others wish.",
+        "One chapter at a time. That is how books get finished.",
+        "Consistency beats intensity when intensity is inconsistent.",
+        "Deep work today, easy life tomorrow.",
+        "You are one focused hour away from a better day.",
+        "Motivation gets you started; habit keeps you going.",
+        "Learn like the exam is tomorrow, rest like you earned it.",
+        "The pain of discipline is lighter than the pain of regret.",
+      ];
+      function dailyQuote() {
+        const day = Math.floor(Date.now() / 86400000);
+        return QUOTES[day % QUOTES.length];
+      }
+
+      /* ---------- logos ---------- */
+      const LOGO_OPTIONS = [
+        { id: "paw", label: "Cat Paw" },
+        { id: "cat", label: "Cat Face" },
+        { id: "monogram", label: "Monogram" },
+        { id: "spark", label: "Spark" },
+        { id: "orbit", label: "Orbit" },
+        { id: "book", label: "Book" },
+        { id: "flame", label: "Flame" },
+        { id: "compass", label: "Compass" },
+      ];
+
+      function logoMarkup(id) {
+        switch (id) {
+          case "paw":
+            return '<svg viewBox="0 0 24 24" fill="currentColor"><ellipse cx="7.2" cy="8.4" rx="2.1" ry="2.7" transform="rotate(-18 7.2 8.4)"/><ellipse cx="11.4" cy="6.1" rx="2.1" ry="2.8"/><ellipse cx="16.1" cy="7.1" rx="2.1" ry="2.7" transform="rotate(16 16.1 7.1)"/><ellipse cx="19.3" cy="11.1" rx="1.9" ry="2.4" transform="rotate(34 19.3 11.1)"/><path d="M12.1 11.6c2.6 0 5.4 2.3 5.4 5.1 0 2.1-1.6 3.4-3.6 3.4-1 0-1.5-.4-2.4-.4s-1.4.4-2.4.4c-2 0-3.6-1.3-3.6-3.4 0-2.8 2.8-5.1 5.4-5.1z"/></svg>';
+          case "cat":
+            return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4.2l3.4 2.6h7.2L19 4.2l.9 6.1c.4 4.6-2.7 8.7-7.9 8.7S4.7 14.9 5.1 10.3z"/><circle cx="9.4" cy="12.6" r="1.15" fill="var(--primary)"/><circle cx="14.6" cy="12.6" r="1.15" fill="var(--primary)"/><path d="M12 15.1l-1.1 1.2h2.2z" fill="var(--primary)"/></svg>';
+          case "monogram":
+            return '<span style="font-family:Fraunces,serif;font-weight:700;font-size:1.1rem">M</span>';
+          case "spark":
+            return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9L12 2z"/><path d="M19 15l.9 2.6L22.5 18.5l-2.6.9L19 22l-.9-2.6L15.5 18.5l2.6-.9L19 15z" opacity="0.7"/></svg>';
+          case "orbit":
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/><ellipse cx="12" cy="12" rx="9.5" ry="4.2" transform="rotate(-28 12 12)"/><circle cx="20" cy="7.5" r="1.6" fill="currentColor" stroke="none"/></svg>';
+          case "book":
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5z"/><path d="M9 7.5h6"/></svg>';
+          case "flame":
+            return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1.2 3.2-.6 4.6-1.8 6C9 9.6 8 11 8 13.2A4 4 0 0 0 12 17a4 4 0 0 0 4-3.8c0-1.4-.6-2.4-1.3-3.3-.4 1-1.1 1.6-2 1.9.6-2.6-.2-5.2-2.7-9.8z"/><path d="M12 22a6 6 0 0 0 6-6c0-1.6-.6-3-1.6-4.2.2 2.6-1.4 4.2-3.4 4.2a3 3 0 0 1-3-3c0-.6.1-1.1.3-1.6A6 6 0 0 0 6 16a6 6 0 0 0 6 6z" opacity="0.65"/></svg>';
+          case "compass":
+            return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z" fill="currentColor" stroke="none"/></svg>';
+          default:
+            return "";
+        }
+      }
+      function logoBox(id, size) {
+        const box = el("span", { class: "logo-box " + (size === "lg" ? "lg" : "sm") });
+        box.innerHTML = logoMarkup(id);
+        return box;
+      }
+
+      /* ---------- state ---------- */
+      const state = {
+        account: store.get("m-account", null),
+        accounts: store.get("m-accounts", []),
+        name: store.get("m-name", ""),
+        theme: store.get("m-theme", "forest"),
+        mode: store.get("m-mode", "light"),
+        logo: store.get("m-logo", "paw"),
+        tab: "clock",
+        subjects: store.get("m-subjects", []),
+        music: store.get("m-music", { track: "none", volume: 0.5, local: [] }),
+      };
+      const save = {
+        account: (v) => { state.account = v; store.set("m-account", v); },
+        accounts: (v) => { state.accounts = v; store.set("m-accounts", v); },
+        name: (v) => { state.name = v; store.set("m-name", v); },
+        theme: (v) => { state.theme = v; store.set("m-theme", v); },
+        mode: (v) => { state.mode = v; store.set("m-mode", v); },
+        logo: (v) => { state.logo = v; store.set("m-logo", v); },
+        subjects: (v) => { state.subjects = v; store.set("m-subjects", v); },
+        music: (v) => { state.music = v; store.set("m-music", v); },
+      };
+
+      /* ---------- study model ---------- */
+      const TRACKERS = ["classes", "revision", "practice", "other"];
+      const TRACKER_LABELS = { classes: "Classes", revision: "Revision", practice: "Practice", other: "Other" };
+
+      function newTracker() { return { done: 0, total: 0, sessions: [] }; }
+      function newChapter(name) {
+        return {
+          id: "c" + Math.random().toString(36).slice(2, 9),
+          name,
+          trackers: { classes: newTracker(), revision: newTracker(), practice: newTracker(), other: newTracker() },
+        };
+      }
+      function newSubject(name) {
+        return { id: "s" + Math.random().toString(36).slice(2, 9), name, chapters: [] };
+      }
+      function chapterPercent(ch) {
+        let done = 0, total = 0;
+        TRACKERS.forEach((t) => { done += ch.trackers[t].done; total += ch.trackers[t].total; });
+        return total === 0 ? 0 : Math.round((done / total) * 100);
+      }
+      function subjectPercent(subject) {
+        let done = 0, total = 0;
+        subject.chapters.forEach((ch) => TRACKERS.forEach((t) => { done += ch.trackers[t].done; total += ch.trackers[t].total; }));
+        return total === 0 ? 0 : Math.round((done / total) * 100);
+      }
+      function overallPercent() {
+        let done = 0, total = 0;
+        state.subjects.forEach((s) => s.chapters.forEach((ch) => TRACKERS.forEach((t) => { done += ch.trackers[t].done; total += ch.trackers[t].total; })));
+        return total === 0 ? 0 : Math.round((done / total) * 100);
+      }
+      function trackerTime(tracker) {
+        let ms = 0;
+        tracker.sessions.forEach((s) => { if (s.start && s.end) ms += s.end - s.start; });
+        return ms;
+      }
+      function formatDuration(ms) {
+        if (!ms) return "—";
+        const h = Math.floor(ms / 3600000);
+        const m = Math.floor((ms % 3600000) / 60000);
+        if (h === 0) return m + "m";
+        return h + "h " + m + "m";
+      }
+      function formatStamp(ts) {
+        if (!ts) return "—";
+        const d = new Date(ts);
+        return d.toLocaleDateString() + " " + pad(d.getHours()) + ":" + pad(d.getMinutes());
+      }
+
+      /* ---------- music ---------- */
+      const BUILTIN_TRACKS = [
+        { id: "rain", label: "Gentle Rain", freq: 220, type: "sine" },
+        { id: "drone", label: "Low Drone", freq: 110, type: "sine" },
+        { id: "waves", label: "Ocean Waves", freq: 165, type: "triangle" },
+        { id: "forest", label: "Forest Wind", freq: 196, type: "sine" },
+        { id: "night", label: "Night Ambience", freq: 130, type: "triangle" },
+        { id: "lofi", label: "Lo-fi Hum", freq: 174, type: "sawtooth" },
+        { id: "piano", label: "Soft Piano Pad", freq: 261, type: "sine" },
+        { id: "cello", label: "Cello Drone", freq: 98, type: "triangle" },
+        { id: "chime", label: "Slow Chimes", freq: 392, type: "sine" },
+        { id: "space", label: "Deep Space", freq: 87, type: "sine" },
+        { id: "focus", label: "Focus Pulse", freq: 146, type: "triangle" },
+        { id: "calm", label: "Calm Tide", freq: 208, type: "sine" },
+      ];
+      let audioCtx = null;
+      let audioNodes = [];
+      let audioEl = null;
+
+      function stopAudio() {
+        audioNodes.forEach((n) => { try { n.stop ? n.stop() : n.disconnect(); } catch {} });
+        audioNodes = [];
+        if (audioEl) { audioEl.pause(); audioEl = null; }
+      }
+      function playBuiltin(track) {
+        stopAudio();
+        audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+        const gain = audioCtx.createGain();
+        gain.gain.value = state.music.volume * 0.12;
+        gain.connect(audioCtx.destination);
+        const osc = audioCtx.createOscillator();
+        osc.type = track.type;
+        osc.frequency.value = track.freq;
+        const lfo = audioCtx.createOscillator();
+        lfo.frequency.value = 0.08;
+        const lfoGain = audioCtx.createGain();
+        lfoGain.gain.value = 6;
+        lfo.connect(lfoGain).connect(osc.frequency);
+        osc.connect(gain);
+        osc.start();
+        lfo.start();
+        audioNodes = [osc, lfo, gain];
+      }
+      function playLocal(url) {
+        stopAudio();
+        audioEl = new Audio(url);
+        audioEl.loop = true;
+        audioEl.volume = state.music.volume;
+        audioEl.play().catch(() => {});
+      }
+
+      /* ---------- render ---------- */
+      const root = $("#root");
+      function render() {
+        applyTheme(state.theme, state.mode);
+        root.innerHTML = "";
+        root.appendChild(state.account ? renderApp() : renderAuth());
+      }
+
+      function renderAuth() {
+        const wrap = el("div", { class: "auth-wrap" });
+        const card = el("div", { class: "card auth-card" });
+        const header = el("div", { class: "card-header" });
+        const brand = el("div", { class: "brand" });
+        brand.appendChild(logoBox(state.logo, "lg"));
+        const tw = el("div");
+        tw.appendChild(el("h1", { class: "font-serif", html: "Momentum" }));
+        tw.appendChild(el("p", { class: "muted", html: "Sign in to continue your study streak." }));
+        brand.appendChild(tw);
+        header.appendChild(brand);
+        card.appendChild(header);
+
+        const content = el("div", { class: "card-content stack" });
+        let mode = "signin";
+        const seg = el("div", { class: "seg" });
+        const btnIn = el("button", { type: "button", html: "Sign in" });
+        const btnCreate = el("button", { type: "button", html: "Create account" });
+        seg.appendChild(btnIn);
+        seg.appendChild(btnCreate);
+        content.appendChild(seg);
+
+        const nameField = el("div", { class: "hidden" });
+        nameField.appendChild(el("label", { class: "label", html: "Display name" }));
+        const nameInput = el("input", { class: "input", placeholder: "e.g. Aria" });
+        nameField.appendChild(nameInput);
+        content.appendChild(nameField);
+
+        content.appendChild(el("label", { class: "label", html: "User ID" }));
+        const idInput = el("input", { class: "input", placeholder: "your-id" });
+        content.appendChild(idInput);
+
+        content.appendChild(el("label", { class: "label", html: "Password" }));
+        const passInput = el("input", { class: "input", type: "password", placeholder: "••••••" });
+        content.appendChild(passInput);
+
+        const errorBox = el("div", { class: "error hidden" });
+        content.appendChild(errorBox);
+
+        const submit = el("button", { class: "btn btn-primary", html: "Sign in" });
+        content.appendChild(submit);
+        content.appendChild(el("p", { class: "muted", style: "text-align:center", html: "Accounts are stored locally in your browser." }));
+        card.appendChild(content);
+        wrap.appendChild(card);
+
+        const setMode = (m) => {
+          mode = m;
+          btnIn.setAttribute("aria-pressed", String(m === "signin"));
+          btnCreate.setAttribute("aria-pressed", String(m === "create"));
+          nameField.classList.toggle("hidden", m !== "create");
+          submit.textContent = m === "signin" ? "Sign in" : "Create account";
+          errorBox.classList.add("hidden");
+        };
+        btnIn.addEventListener("click", () => setMode("signin"));
+        btnCreate.addEventListener("click", () => setMode("create"));
+        setMode("signin");
+
+        const doSubmit = () => {
+          const id = idInput.value.trim();
+          const pass = passInput.value;
+          if (!id || !pass) { errorBox.textContent = "Enter a user ID and password."; errorBox.classList.remove("hidden"); return; }
+          if (mode === "create") {
+            if (pass.length < 4) { errorBox.textContent = "Password must be at least 4 characters."; errorBox.classList.remove("hidden"); return; }
+            if (state.accounts.some((a) => a.userId.toLowerCase() === id.toLowerCase())) { errorBox.textContent = "That user ID already exists."; errorBox.classList.remove("hidden"); return; }
+            const created = { userId: id, password: pass, name: nameInput.value.trim() || id };
+            save.accounts([...state.accounts, created]);
+            save.name(created.name);
+            save.account(created);
+            render();
+            return;
+          }
+          const found = state.accounts.find((a) => a.userId.toLowerCase() === id.toLowerCase() && a.password === pass);
+          if (!found) { errorBox.textContent = "Incorrect user ID or password."; errorBox.classList.remove("hidden"); return; }
+          save.name(found.name);
+          save.account(found);
+          render();
+        };
+        submit.addEventListener("click", doSubmit);
+        passInput.addEventListener("keydown", (e) => { if (e.key === "Enter") doSubmit(); });
+        return wrap;
+      }
+
+      function renderApp() {
+        const shell = el("div", { class: "app-shell" });
+
+        const bar = el("div", { class: "account-bar" });
+        const barInner = el("div", { class: "account-bar-inner" });
+        barInner.appendChild(el("span", { html: "Signed in as <strong>" + state.account.userId + "</strong>" }));
+        const out = el("button", { class: "btn btn-ghost", html: "Sign out" });
+        out.addEventListener("click", () => { save.account(null); render(); });
+        barInner.appendChild(out);
+        bar.appendChild(barInner);
+        shell.appendChild(bar);
+
+        const header = el("header", { class: "app-header" });
+        const hInner = el("div", { class: "app-header-inner" });
+        const brand = el("div", { class: "brand" });
+        brand.appendChild(logoBox(state.logo, "lg"));
+        const tw = el("div");
+        tw.appendChild(el("h1", { class: "font-serif", html: "Momentum" }));
+        tw.appendChild(el("p", { html: state.name.trim() ? "Welcome back, " + state.name.trim() : "Welcome back, scholar" }));
+        brand.appendChild(tw);
+        hInner.appendChild(brand);
+        hInner.appendChild(el("span", { class: "quote-chip", html: dailyQuote() }));
+        header.appendChild(hInner);
+        shell.appendChild(header);
+
+        const main = el("main", { class: "app-main" });
+        const tabbar = el("div", { class: "tabbar" });
+        [
+          { id: "clock", label: "Time" },
+          { id: "study", label: "Study" },
+          { id: "focus", label: "Focus" },
+          { id: "music", label: "Music" },
+          { id: "settings", label: "Settings" },
+        ].forEach((t) => {
+          const b = el("button", { type: "button", html: t.label });
+          b.setAttribute("aria-selected", String(state.tab === t.id));
+          b.addEventListener("click", () => { state.tab = t.id; render(); });
+          tabbar.appendChild(b);
+        });
+        main.appendChild(tabbar);
+
+        const panel = el("div");
+        if (state.tab === "clock") panel.appendChild(renderClock());
+        else if (state.tab === "study") panel.appendChild(renderStudy());
+        else if (state.tab === "focus") panel.appendChild(renderFocus());
+        else if (state.tab === "music") panel.appendChild(renderMusic());
+        else panel.appendChild(renderSettings());
+        main.appendChild(panel);
+        shell.appendChild(main);
+
+        const footer = el("footer", { class: "app-footer" });
+        const fInner = el("div", { class: "app-footer-inner" });
+        const fBrand = el("span", { class: "row" });
+        fBrand.appendChild(logoBox(state.logo, "sm"));
+        fBrand.appendChild(el("span", { html: "Momentum" }));
+        fInner.appendChild(fBrand);
+        fInner.appendChild(el("span", { html: "Built for deep focus." }));
+        footer.appendChild(fInner);
+        shell.appendChild(footer);
+
+        return shell;
+      }
+
+      /* ---------- clock tab ---------- */
+      function renderClock() {
+        const grid = el("div", { class: "grid-2" });
+
+        const clockCard = el("div", { class: "card" });
+        const ch = el("div", { class: "card-header" });
+        ch.appendChild(el("h2", { class: "card-title", html: "Current time" }));
+        clockCard.appendChild(ch);
+        const cc = el("div", { class: "card-content stack" });
+        const timeEl = el("div", { class: "stat-value", html: "--:--:--" });
+        const dateEl = el("div", { class: "muted" });
+        cc.appendChild(timeEl);
+        cc.appendChild(dateEl);
+        clockCard.appendChild(cc);
+        grid.appendChild(clockCard);
+
+        const cdCard = el("div", { class: "card" });
+        const cdh = el("div", { class: "card-header" });
+        cdh.appendChild(el("h2", { class: "card-title", html: "Countdown to a date" }));
+        cdCard.appendChild(cdh);
+        const cdc = el("div", { class: "card-content stack" });
+        const dateInput = el("input", { class: "input", type: "date" });
+        cdc.appendChild(dateInput);
+        const cdOut = el("div", { class: "stat-value", html: "—" });
+        const cdSub = el("div", { class: "muted" });
+        cdc.appendChild(cdOut);
+        cdc.appendChild(cdSub);
+        cdCard.appendChild(cdc);
+        grid.appendChild(cdCard);
+
+        const tick = () => {
+          const now = new Date();
+          timeEl.textContent = pad(now.getHours()) + ":" + pad(now.getMinutes()) + ":" + pad(now.getSeconds());
+          dateEl.textContent = now.toLocaleDateString(undefined, { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+          if (dateInput.value) {
+            const target = new Date(dateInput.value + "T00:00:00");
+            let diff = target.getTime() - now.getTime();
+            const past = diff < 0;
+            diff = Math.abs(diff);
+            const d = Math.floor(diff / 86400000);
+            const h = Math.floor((diff % 86400000) / 3600000);
+            const m = Math.floor((diff % 3600000) / 60000);
+            cdOut.textContent = d + "d " + h + "h " + m + "m";
+            cdSub.textContent = past ? "Time since that date" : "Remaining until that date";
+          }
+        };
+        dateInput.addEventListener("change", tick);
+        if (window.__clockTimer) clearInterval(window.__clockTimer);
+        window.__clockTimer = setInterval(tick, 1000);
+        tick();
+
+        return grid;
+      }
+
+      /* ---------- focus tab ---------- */
+      function renderFocus() {
+        const grid = el("div", { class: "grid-2" });
+
+        const swCard = el("div", { class: "card" });
+        const swh = el("div", { class: "card-header" });
+        swh.appendChild(el("h2", { class: "card-title", html: "Stopwatch" }));
+        swCard.appendChild(swh);
+        const swc = el("div", { class: "card-content stack" });
+        const swOut = el("div", { class: "stat-value", html: "00:00.00" });
+        swc.appendChild(swOut);
+        const swRow = el("div", { class: "row" });
+        const swStart = el("button", { class: "btn btn-primary", html: "Start" });
+        const swReset = el("button", { class: "btn btn-outline", html: "Reset" });
+        swRow.appendChild(swStart);
+        swRow.appendChild(swReset);
+        swc.appendChild(swRow);
+        const laps = el("div", { class: "stack" });
+        swc.appendChild(laps);
+        swCard.appendChild(swc);
+        grid.appendChild(swCard);
+
+        let swRunning = false, swElapsed = 0, swLast = 0, swInterval = null, lapCount = 0;
+        const swTick = () => {
+          const now = performance.now();
+          swElapsed += now - swLast;
+          swLast = now;
+          const m = Math.floor(swElapsed / 60000);
+          const s = Math.floor((swElapsed % 60000) / 1000);
+          const cs = Math.floor((swElapsed % 1000) / 10);
+          swOut.textContent = pad(m) + ":" + pad(s) + "." + pad(cs);
+        };
+        swStart.addEventListener("click", () => {
+          if (swRunning) {
+            clearInterval(swInterval);
+            swRunning = false;
+            swStart.textContent = "Start";
+            lapCount++;
+            laps.prepend(el("div", { class: "muted", html: "Lap " + lapCount + ": " + swOut.textContent }));
+          } else {
+            swRunning = true;
+            swLast = performance.now();
+            swInterval = setInterval(swTick, 30);
+            swStart.textContent = "Pause";
+          }
+        });
+        swReset.addEventListener("click", () => {
+          clearInterval(swInterval);
+          swRunning = false; swElapsed = 0; lapCount = 0;
+          swOut.textContent = "00:00.00";
+          swStart.textContent = "Start";
+          laps.innerHTML = "";
+        });
+
+        const tCard = el("div", { class: "card" });
+        const th = el("div", { class: "card-header" });
+        th.appendChild(el("h2", { class: "card-title", html: "Timer" }));
+        tCard.appendChild(th);
+        const tc = el("div", { class: "card-content stack" });
+        const tOut = el("div", { class: "stat-value", html: "25:00" });
+        tc.appendChild(tOut);
+        const tRow = el("div", { class: "row" });
+        const minInput = el("input", { class: "input", type: "number", value: "25", min: "1" });
+        minInput.style.maxWidth = "6rem";
+        const tStart = el("button", { class: "btn btn-primary", html: "Start" });
+        const tReset = el("button", { class: "btn btn-outline", html: "Reset" });
+        tRow.appendChild(minInput);
+        tRow.appendChild(tStart);
+        tRow.appendChild(tReset);
+        tc.appendChild(tRow);
+        tc.appendChild(el("p", { class: "muted", html: "Minutes to count down." }));
+        tCard.appendChild(tc);
+        grid.appendChild(tCard);
+
+        let tRemaining = 25 * 60, tInterval = null, tRunning = false;
+        const tRender = () => {
+          tOut.textContent = pad(Math.floor(tRemaining / 60)) + ":" + pad(tRemaining % 60);
+        };
+        const tStop = () => { clearInterval(tInterval); tRunning = false; tStart.textContent = "Start"; };
+        tStart.addEventListener("click", () => {
+          if (tRunning) { tStop(); return; }
+          tRunning = true;
+          tStart.textContent = "Pause";
+          tInterval = setInterval(() => {
+            tRemaining -= 1;
+            if (tRemaining <= 0) { tRemaining = 0; tRender(); tStop(); return; }
+            tRender();
+          }, 1000);
+        });
+        tReset.addEventListener("click", () => {
+          tStop();
+          tRemaining = Math.max(1, Number(minInput.value) || 25) * 60;
+          tRender();
+        });
+        minInput.addEventListener("change", () => {
+          if (!tRunning) { tRemaining = Math.max(1, Number(minInput.value) || 25) * 60; tRender(); }
+        });
+        tRender();
+
+        return grid;
+      }
+
+      /* ---------- study tab ---------- */
+      function renderStudy() {
+        const wrap = el("div", { class: "stack" });
+        wrap.style.gap = "1.25rem";
+
+        const overview = el("div", { class: "card" });
+        const oh = el("div", { class: "card-header" });
+        oh.appendChild(el("h2", { class: "card-title", html: "Overall progress" }));
+        overview.appendChild(oh);
+        const oc = el("div", { class: "card-content stack" });
+        const pct = overallPercent();
+        oc.appendChild(el("div", { class: "stat-value", html: pct + "%" }));
+        const bar = el("div", { class: "progress" });
+        const fill = el("span");
+        fill.style.width = pct + "%";
+        bar.appendChild(fill);
+        oc.appendChild(bar);
+        oc.appendChild(el("p", { class: "muted", html: state.subjects.length + " subject(s) tracked." }));
+        overview.appendChild(oc);
+        wrap.appendChild(overview);
+
+        const tools = el("div", { class: "card" });
+        const th = el("div", { class: "card-header" });
+        th.appendChild(el("h2", { class: "card-title", html: "Add subject & import chapters" }));
+        tools.appendChild(th);
+        const tc = el("div", { class: "card-content stack" });
+        const sRow = el("div", { class: "row" });
+        const sInput = el("input", { class: "input", placeholder: "Subject name" });
+        sInput.style.flex = "1 1 12rem";
+        const sAdd = el("button", { class: "btn btn-primary", html: "Add subject" });
+        sRow.appendChild(sInput);
+        sRow.appendChild(sAdd);
+        tc.appendChild(sRow);
+
+        const importArea = el("textarea", { class: "input", rows: "4", placeholder: "Paste chapters (one per line) or CSV: Chapter, Classes, Revision, Practice, Other" });
+        tc.appendChild(importArea);
+        const iRow = el("div", { class: "row" });
+        const targetSelect = el("select", { class: "input" });
+        targetSelect.style.maxWidth = "14rem";
+        state.subjects.forEach((s) => targetSelect.appendChild(el("option", { value: s.id, html: s.name })));
+        const importBtn = el("button", { class: "btn btn-outline", html: "Import to selected subject" });
+        const fileInput = el("input", { type: "file", accept: ".csv,.txt" });
+        iRow.appendChild(targetSelect);
+        iRow.appendChild(importBtn);
+        iRow.appendChild(fileInput);
+        tc.appendChild(iRow);
+        tc.appendChild(el("p", { class: "muted", html: "CSV format: name,classes,revision,practice,other (totals). Plain lines create chapters with 0 totals." }));
+        tools.appendChild(tc);
+        wrap.appendChild(tools);
+
+        sAdd.addEventListener("click", () => {
+          const name = sInput.value.trim();
+          if (!name) return;
+          save.subjects([...state.subjects, newSubject(name)]);
+          render();
+        });
+
+        const importText = (text, subjectId) => {
+          const target = state.subjects.find((s) => s.id === subjectId);
+          if (!target) return;
+          const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          const added = [];
+          lines.forEach((line) => {
+            const parts = line.split(",").map((p) => p.trim());
+            const ch = newChapter(parts[0] || "Untitled");
+            ["classes", "revision", "practice", "other"].forEach((t, i) => {
+              const v = Number(parts[i + 1]);
+              if (!isNaN(v) && v > 0) ch.trackers[t].total = v;
+            });
+            added.push(ch);
+          });
+          if (!added.length) return;
+          save.subjects(state.subjects.map((s) => s.id === subjectId ? { ...s, chapters: [...s.chapters, ...added] } : s));
+          render();
+        };
+        importBtn.addEventListener("click", () => importText(importArea.value, targetSelect.value));
+        fileInput.addEventListener("change", () => {
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => importText(String(reader.result || ""), targetSelect.value);
+          reader.readAsText(file);
+        });
+
+        if (!state.subjects.length) {
+          wrap.appendChild(el("div", { class: "empty", html: "No subjects yet. Add one above to start tracking chapters." }));
+          return wrap;
+        }
+
+        state.subjects.forEach((subject) => {
+          const card = el("div", { class: "card" });
+          const sh = el("div", { class: "card-header" });
+          const title = el("h2", { class: "card-title" });
+          title.appendChild(el("span", { html: subject.name }));
+          title.appendChild(el("span", { class: "badge", html: subjectPercent(subject) + "%" }));
+          sh.appendChild(title);
+          card.appendChild(sh);
+
+          const sc = el("div", { class: "card-content stack" });
+          const sBar = el("div", { class: "progress" });
+          const sFill = el("span");
+          sFill.style.width = subjectPercent(subject) + "%";
+          sBar.appendChild(sFill);
+          sc.appendChild(sBar);
+
+          const addRow = el("div", { class: "row" });
+          const chInput = el("input", { class: "input", placeholder: "New chapter name" });
+          chInput.style.flex = "1 1 12rem";
+          const chAdd = el("button", { class: "btn btn-outline", html: "Add chapter" });
+          const delSub = el("button", { class: "btn btn-ghost", html: "Delete subject" });
+          addRow.appendChild(chInput);
+          addRow.appendChild(chAdd);
+          addRow.appendChild(delSub);
+          sc.appendChild(addRow);
+
+          chAdd.addEventListener("click", () => {
+            const name = chInput.value.trim();
+            if (!name) return;
+            save.subjects(state.subjects.map((s) => s.id === subject.id ? { ...s, chapters: [...s.chapters, newChapter(name)] } : s));
+            render();
+          });
+          delSub.addEventListener("click", () => {
+            save.subjects(state.subjects.filter((s) => s.id !== subject.id));
+            render();
+          });
+
+          if (!subject.chapters.length) sc.appendChild(el("div", { class: "empty", html: "No chapters yet." }));
+          subject.chapters.forEach((chapter) => sc.appendChild(renderChapter(subject, chapter)));
+
+          card.appendChild(sc);
+          wrap.appendChild(card);
+        });
+
+        return wrap;
+      }
+
+      function renderChapter(subject, chapter) {
+        const box = el("div", { class: "chapter-box stack" });
+        const head = el("div", { class: "row" });
+        const title = el("h3", { class: "card-title" });
+        title.appendChild(el("span", { html: chapter.name }));
+        title.appendChild(el("span", { class: "badge", html: chapterPercent(chapter) + "%" }));
+        head.appendChild(title);
+        box.appendChild(head);
+
+        const bar = el("div", { class: "progress" });
+        const fill = el("span");
+        fill.style.width = chapterPercent(chapter) + "%";
+        bar.appendChild(fill);
+        box.appendChild(bar);
+
+        TRACKERS.forEach((t) => {
+          const tracker = chapter.trackers[t];
+          const row = el("div", { class: "tracker-row stack" });
+          row.style.gap = "0.4rem";
+
+          const labelRow = el("div", { class: "row" });
+          labelRow.appendChild(el("strong", { html: TRACKER_LABELS[t] }));
+          labelRow.appendChild(el("span", { class: "muted", html: tracker.done + " / " + tracker.total }));
+          labelRow.appendChild(el("span", { class: "badge", html: "Time: " + formatDuration(trackerTime(tracker)) }));
+          row.appendChild(labelRow);
+
+          const ctrl = el("div", { class: "row" });
+          const totalInput = el("input", { class: "input", type: "number", min: "0", value: String(tracker.total), placeholder: "total" });
+          totalInput.style.maxWidth = "5.5rem";
+          const doneInput = el("input", { class: "input", type: "number", min: "0", value: String(tracker.done), placeholder: "done" });
+          doneInput.style.maxWidth = "5.5rem";
+          const startBtn = el("button", { class: "btn btn-outline", html: "Start" });
+          const endBtn = el("button", { class: "btn btn-outline", html: "Complete" });
+          ctrl.appendChild(totalInput);
+          ctrl.appendChild(doneInput);
+          ctrl.appendChild(startBtn);
+          ctrl.appendChild(endBtn);
+          row.appendChild(ctrl);
+
+          const stamps = el("div", { class: "stamp" });
+          const last = tracker.sessions[tracker.sessions.length - 1];
+          stamps.textContent = last
+            ? "Started: " + formatStamp(last.start) + (last.end ? " · Completed: " + formatStamp(last.end) : " · in progress")
+            : "No sessions recorded yet.";
+          row.appendChild(stamps);
+
+          const update = (patch) => {
+            save.subjects(state.subjects.map((s) => {
+              if (s.id !== subject.id) return s;
+              return {
+                ...s,
+                chapters: s.chapters.map((c) => c.id !== chapter.id ? c : {
+                  ...c,
+                  trackers: { ...c.trackers, [t]: { ...c.trackers[t], ...patch } },
+                }),
+              };
+            }));
+            render();
+          };
+
+          totalInput.addEventListener("change", () => update({ total: Math.max(0, Number(totalInput.value) || 0) }));
+          doneInput.addEventListener("change", () => update({ done: Math.max(0, Number(doneInput.value) || 0) }));
+          startBtn.addEventListener("click", () => update({ sessions: [...tracker.sessions, { start: Date.now(), end: null }] }));
+          endBtn.addEventListener("click", () => {
+            const sessions = tracker.sessions.length ? [...tracker.sessions] : [{ start: Date.now(), end: null }];
+            const i = sessions.length - 1;
+            sessions[i] = { ...sessions[i], end: Date.now() };
+            update({ sessions, done: Math.min(tracker.total || tracker.done + 1, tracker.done + 1) });
+          });
+
+          box.appendChild(row);
+        });
+
+        const del = el("button", { class: "btn btn-ghost", html: "Delete chapter" });
+        del.addEventListener("click", () => {
+          save.subjects(state.subjects.map((s) => s.id === subject.id ? { ...s, chapters: s.chapters.filter((c) => c.id !== chapter.id) } : s));
+          render();
+        });
+        box.appendChild(del);
+
+        return box;
+      }
+
+      /* ---------- music tab ---------- */
+      function renderMusic() {
+        const wrap = el("div", { class: "stack" });
+        wrap.style.gap = "1.25rem";
+
+        const card = el("div", { class: "card" });
+        const h = el("div", { class: "card-header" });
+        h.appendChild(el("h2", { class: "card-title", html: "Background music" }));
+        card.appendChild(h);
+        const c = el("div", { class: "card-content stack" });
+
+        const volRow = el("div", { class: "row" });
+        volRow.appendChild(el("label", { class: "label", html: "Volume" }));
+        const vol = el("input", { type: "range", min: "0", max: "1", step: "0.05", value: String(state.music.volume) });
+        vol.style.flex = "1 1 10rem";
+        volRow.appendChild(vol);
+        c.appendChild(volRow);
+
+        const stopBtn = el("button", { class: "btn btn-outline", html: "Stop music" });
+        stopBtn.addEventListener("click", () => { stopAudio(); save.music({ ...state.music, track: "none" }); render(); });
+        c.appendChild(stopBtn);
+
+        const list = el("div", { class: "stack" });
+        BUILTIN_TRACKS.forEach((track) => {
+          const play = el("button", { class: "btn " + (state.music.track === track.id ? "btn-primary" : "btn-outline"), html: track.label });
+          play.addEventListener("click", () => {
+            save.music({ ...state.music, track: track.id });
+            playBuiltin(track);
+            render();
+          });
+          list.appendChild(play);
+        });
+        c.appendChild(list);
+        card.appendChild(c);
+
+        const localCard = el("div", { class: "card" });
+        const lh = el("div", { class: "card-header" });
+        lh.appendChild(el("h2", { class: "card-title", html: "Your local music" }));
+        localCard.appendChild(lh);
+        const lc = el("div", { class: "card-content stack" });
+        const fileInput = el("input", { type: "file", accept: "audio/*", multiple: "true" });
+        lc.appendChild(fileInput);
+        fileInput.addEventListener("change", () => {
+          const files = Array.from(fileInput.files || []);
+          const added = files.map((f) => ({ name: f.name, url: URL.createObjectURL(f) }));
+          save.music({ ...state.music, local: [...state.music.local, ...added] });
+          render();
+        });
+        if (!state.music.local.length) lc.appendChild(el("div", { class: "empty", html: "No local tracks added yet." }));
+        state.music.local.forEach((t) => {
+          const play = el("button", { class: "btn btn-outline", html: t.name });
+          play.addEventListener("click", () => {
+            save.music({ ...state.music, track: t.name });
+            playLocal(t.url);
+            render();
+          });
+          lc.appendChild(play);
+        });
+        localCard.appendChild(lc);
+
+        vol.addEventListener("input", () => {
+          const v = Number(vol.value);
+          save.music({ ...state.music, volume: v });
+          if (audioEl) audioEl.volume = v;
+          audioNodes.forEach((n) => { if (n.gain) n.gain.value = v * 0.12; });
+        });
+
+        wrap.appendChild(card);
+        wrap.appendChild(localCard);
+        return wrap;
+      }
+
+      /* ---------- settings tab ---------- */
+      function renderSettings() {
+        const grid = el("div", { class: "grid-2" });
+
+        const nameCard = el("div", { class: "card" });
+        const nh = el("div", { class: "card-header" });
+        nh.appendChild(el("h2", { class: "card-title", html: "Personalise" }));
+        nameCard.appendChild(nh);
+        const nc = el("div", { class: "card-content stack" });
+        nc.appendChild(el("label", { class: "label", html: "Your name" }));
+        const nameInput = el("input", { class: "input", value: state.name, placeholder: "e.g. Aria" });
+        nc.appendChild(nameInput);
+        nameInput.addEventListener("change", () => { save.name(nameInput.value); render(); });
+        nc.appendChild(el("p", { class: "muted", html: "Used in your greeting and daily motivation." }));
+        nameCard.appendChild(nc);
+        grid.appendChild(nameCard);
+
+        const modeCard = el("div", { class: "card" });
+        const mh = el("div", { class: "card-header" });
+        mh.appendChild(el("h2", { class: "card-title", html: "Appearance" }));
+        modeCard.appendChild(mh);
+        const mc = el("div", { class: "card-content stack" });
+        const seg = el("div", { class: "seg" });
+        const light = el("button", { type: "button", html: "Light" });
+        const dark = el("button", { type: "button", html: "Dark" });
+        light.setAttribute("aria-pressed", String(state.mode === "light"));
+        dark.setAttribute("aria-pressed", String(state.mode === "dark"));
+        light.addEventListener("click", () => { save.mode("light"); render(); });
+        dark.addEventListener("click", () => { save.mode("dark"); render(); });
+        seg.appendChild(light);
+        seg.appendChild(dark);
+        mc.appendChild(seg);
+        modeCard.appendChild(mc);
+        grid.appendChild(modeCard);
+
+        const logoCard = el("div", { class: "card span-2" });
+        const lh = el("div", { class: "card-header" });
+        lh.appendChild(el("h2", { class: "card-title", html: "Logo" }));
+        logoCard.appendChild(lh);
+        const lc = el("div", { class: "card-content" });
+        const logoGrid = el("div", { class: "logo-grid" });
+        LOGO_OPTIONS.forEach((opt) => {
+          const tile = el("button", { class: "logo-tile", type: "button" });
+          tile.setAttribute("data-active", String(opt.id === state.logo));
+          tile.appendChild(logoBox(opt.id, "lg"));
+          tile.appendChild(el("span", { class: "name", html: opt.label }));
+          tile.addEventListener("click", () => { save.logo(opt.id); render(); });
+          logoGrid.appendChild(tile);
+        });
+        lc.appendChild(logoGrid);
+        logoCard.appendChild(lc);
+        grid.appendChild(logoCard);
+
+        const themeCard = el("div", { class: "card span-2" });
+        const th = el("div", { class: "card-header" });
+        th.appendChild(el("h2", { class: "card-title", html: "Colour theme" }));
+        themeCard.appendChild(th);
+        const tc = el("div", { class: "card-content" });
+        const themeGrid = el("div", { class: "theme-grid" });
+        THEMES.forEach((t) => {
+          const tile = el("button", { class: "theme-tile", type: "button" });
+          tile.setAttribute("data-active", String(t.id === state.theme));
+          const left = el("span", { class: "row" });
+          const sw = el("span", { class: "theme-swatch" });
+          sw.style.background = t.swatch;
+          left.appendChild(sw);
+          left.appendChild(el("span", { html: t.label }));
+          tile.appendChild(left);
+          if (t.id === state.theme) tile.appendChild(el("span", { class: "badge", html: "Active" }));
+          tile.addEventListener("click", () => { save.theme(t.id); render(); });
+          themeGrid.appendChild(tile);
+        });
+        tc.appendChild(themeGrid);
+        themeCard.appendChild(tc);
+        grid.appendChild(themeCard);
+
+        return grid;
+      }
+
+      render();
+    </script>
+  </body>
+</html>
